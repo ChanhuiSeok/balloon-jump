@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/hazards/spike.gd" id="1_spike"]
+
+[sub_resource type="ConvexPolygonShape2D" id="spike_shape"]
+points = PackedVector2Array(-8, 4, 0, -4, 8, 4)
+
+[node name="Spike" type="Area2D"]
+script = ExtResource("1_spike")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("spike_shape")
+
+[node name="Visual" type="Polygon2D" parent="."]
+color = Color(0.78, 0.22, 0.28, 1)
+polygon = PackedVector2Array(-8, 4, 0, -4, 8, 4)

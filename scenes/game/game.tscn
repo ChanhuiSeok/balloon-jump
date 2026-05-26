@@ -1,0 +1,167 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scenes/game/game.gd" id="0_game"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="2_pm"]
+[ext_resource type="PackedScene" path="res://scenes/ui/stage_clear.tscn" id="3_sc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/sky.png" id="4_sky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/balloon.png" id="5_balloon"]
+[ext_resource type="Theme" path="res://assets/themes/game_theme.tres" id="6_theme"]
+
+[sub_resource type="StyleBoxFlat" id="hud_chip"]
+bg_color = Color(0.10, 0.13, 0.20, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.96, 0.94, 0.84, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="gauge_bg"]
+bg_color = Color(0.08, 0.10, 0.16, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.96, 0.94, 0.84, 0.95)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="gauge_fill"]
+bg_color = Color(1.0, 0.62, 0.20, 1.0)
+
+[node name="Game" type="Node2D"]
+script = ExtResource("0_game")
+
+[node name="SkyBackground" type="ParallaxBackground" parent="."]
+layer = -10
+
+[node name="SkyLayer" type="ParallaxLayer" parent="SkyBackground"]
+motion_scale = Vector2(0, 0.4)
+motion_mirroring = Vector2(0, 629)
+
+[node name="SkySprite" type="Sprite2D" parent="SkyBackground/SkyLayer"]
+texture = ExtResource("4_sky")
+centered = false
+scale = Vector2(0.6144, 0.6144)
+
+[node name="StageContainer" type="Node2D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(120, 280)
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+zoom = Vector2(2.5, 2.5)
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+limit_left = -40
+limit_top = -1000000
+limit_right = 280
+limit_bottom = 360
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="HUD"]
+theme = ExtResource("6_theme")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="TopBar" type="HBoxContainer" parent="HUD/Root"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = 44.0
+grow_horizontal = 2
+theme_override_constants/separation = 8
+
+[node name="StagePanel" type="PanelContainer" parent="HUD/Root/TopBar"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("hud_chip")
+
+[node name="StageLabel" type="Label" parent="HUD/Root/TopBar/StagePanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.52, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.10, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 10
+text = "STAGE 01"
+
+[node name="Spacer" type="Control" parent="HUD/Root/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DeathPanel" type="PanelContainer" parent="HUD/Root/TopBar"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("hud_chip")
+
+[node name="DeathLabel" type="Label" parent="HUD/Root/TopBar/DeathPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.55, 0.55, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 10
+text = "DEATHS 0000"
+
+[node name="FlightGauge" type="PanelContainer" parent="HUD/Root"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -90.0
+offset_top = -56.0
+offset_right = 90.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("hud_chip")
+
+[node name="HBox" type="HBoxContainer" parent="HUD/Root/FlightGauge"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="HUD/Root/FlightGauge/HBox"]
+custom_minimum_size = Vector2(20, 28)
+layout_mode = 2
+texture = ExtResource("5_balloon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VBox" type="VBoxContainer" parent="HUD/Root/FlightGauge/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Label" type="Label" parent="HUD/Root/FlightGauge/HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.52, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 7
+text = "BALLOON"
+
+[node name="Bar" type="ProgressBar" parent="HUD/Root/FlightGauge/HBox/VBox"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+max_value = 1.0
+step = 0.001
+value = 1.0
+show_percentage = false
+theme_override_styles/background = SubResource("gauge_bg")
+theme_override_styles/fill = SubResource("gauge_fill")
+
+[node name="PauseMenu" parent="." instance=ExtResource("2_pm")]
+
+[node name="StageClear" parent="." instance=ExtResource("3_sc")]

@@ -1,0 +1,42 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/stages/chapter1/chapter_1.gd" id="0_chap"]
+[ext_resource type="Texture2D" path="res://assets/sprites/platforms/bottom_ground.png" id="bg_tile"]
+
+[sub_resource type="RectangleShape2D" id="floor_shape"]
+size = Vector2(320, 16)
+
+[sub_resource type="RectangleShape2D" id="wall_shape"]
+size = Vector2(16, 3000)
+
+[node name="Chapter1" type="Node2D"]
+script = ExtResource("0_chap")
+
+[node name="SpawnPoint" type="Marker2D" parent="."]
+position = Vector2(40, 296)
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(120, 320)
+
+[node name="FloorShape" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("floor_shape")
+
+[node name="FloorTiles" type="TextureRect" parent="Floor"]
+offset_left = -160.0
+offset_top = -8.0
+offset_right = 160.0
+offset_bottom = 40.0
+texture = ExtResource("bg_tile")
+stretch_mode = 1
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(-30, -1200)
+
+[node name="LeftWallShape" type="CollisionShape2D" parent="LeftWall"]
+shape = SubResource("wall_shape")
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(270, -1200)
+
+[node name="RightWallShape" type="CollisionShape2D" parent="RightWall"]
+shape = SubResource("wall_shape")

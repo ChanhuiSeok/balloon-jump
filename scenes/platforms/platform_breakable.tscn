@@ -1,0 +1,39 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/platforms/platform_breakable.gd" id="1_br"]
+[ext_resource type="Texture2D" path="res://assets/sprites/platforms/ground2.png" id="2_tile"]
+
+[sub_resource type="RectangleShape2D" id="main_shape"]
+size = Vector2(48, 12)
+
+[sub_resource type="RectangleShape2D" id="detect_shape"]
+size = Vector2(44, 4)
+
+[node name="PlatformBreakable" type="StaticBody2D"]
+script = ExtResource("1_br")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("main_shape")
+one_way_collision = true
+
+[node name="Visual" type="Node2D" parent="."]
+modulate = Color(1.0, 0.55, 0.45, 1.0)
+
+[node name="Tile1" type="Sprite2D" parent="Visual"]
+position = Vector2(-16, 2)
+texture = ExtResource("2_tile")
+
+[node name="Tile2" type="Sprite2D" parent="Visual"]
+position = Vector2(0, 2)
+texture = ExtResource("2_tile")
+
+[node name="Tile3" type="Sprite2D" parent="Visual"]
+position = Vector2(16, 2)
+texture = ExtResource("2_tile")
+
+[node name="LandDetector" type="Area2D" parent="."]
+position = Vector2(0, -8)
+collision_layer = 0
+
+[node name="LandShape" type="CollisionShape2D" parent="LandDetector"]
+shape = SubResource("detect_shape")

@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/platforms/platform_oneway.gd" id="1_pow"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(80, 12)
+
+[node name="PlatformOneway" type="StaticBody2D"]
+script = ExtResource("1_pow")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")
+one_way_collision = true
+
+[node name="Visual" type="Node2D" parent="."]

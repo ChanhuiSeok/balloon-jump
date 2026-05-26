@@ -1,0 +1,86 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/stage_clear.gd" id="1_sc"]
+[ext_resource type="Theme" path="res://assets/themes/game_theme.tres" id="2_theme"]
+
+[node name="StageClear" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_sc")
+
+[node name="Content" type="Control" parent="."]
+theme = ExtResource("2_theme")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Dim" type="ColorRect" parent="Content"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.55)
+
+[node name="Confetti" type="CPUParticles2D" parent="Content"]
+position = Vector2(200, -20)
+emitting = false
+amount = 90
+lifetime = 2.8
+explosiveness = 0.05
+emission_shape = 3
+emission_rect_extents = Vector2(200, 6)
+direction = Vector2(0, 1)
+spread = 40.0
+initial_velocity_min = 90.0
+initial_velocity_max = 200.0
+angular_velocity_min = -300.0
+angular_velocity_max = 300.0
+gravity = Vector2(0, 110)
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color = Color(1, 0.85, 0.25, 1)
+
+[node name="Sparkles" type="CPUParticles2D" parent="Content"]
+position = Vector2(200, 360)
+emitting = false
+amount = 40
+lifetime = 1.4
+explosiveness = 0.3
+emission_shape = 2
+emission_sphere_radius = 110.0
+direction = Vector2(0, -1)
+spread = 180.0
+initial_velocity_min = 30.0
+initial_velocity_max = 90.0
+gravity = Vector2(0, -20)
+scale_amount_min = 1.5
+scale_amount_max = 3.0
+color = Color(1, 1, 0.7, 1)
+
+[node name="VBox" type="VBoxContainer" parent="Content"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -70.0
+offset_right = 180.0
+offset_bottom = 70.0
+pivot_offset = Vector2(180, 70)
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Content/VBox"]
+theme_override_colors/font_color = Color(1, 0.86, 0.28, 1)
+theme_override_colors/font_outline_color = Color(0.18, 0.05, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 22
+text = "STAGE CLEARED!"
+horizontal_alignment = 1
+
+[node name="Stats" type="Label" parent="Content/VBox"]
+theme_override_colors/font_color = Color(0.97, 0.97, 0.97, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 12
+text = "DEATHS 0000"
+horizontal_alignment = 1

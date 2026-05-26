@@ -1,0 +1,46 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/platforms/platform_jump_pad.gd" id="1_jp"]
+[ext_resource type="SpriteFrames" path="res://scenes/platforms/jump_pad_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://assets/sprites/platforms/ground2.png" id="3_ground"]
+
+[sub_resource type="RectangleShape2D" id="main_shape"]
+size = Vector2(40, 12)
+
+[sub_resource type="RectangleShape2D" id="detect_shape"]
+size = Vector2(38, 14)
+
+[node name="PlatformJumpPad" type="StaticBody2D"]
+script = ExtResource("1_jp")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("main_shape")
+one_way_collision = true
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="GroundTile1" type="Sprite2D" parent="Visual"]
+position = Vector2(-16, 2)
+texture = ExtResource("3_ground")
+
+[node name="GroundTile2" type="Sprite2D" parent="Visual"]
+position = Vector2(0, 2)
+texture = ExtResource("3_ground")
+
+[node name="GroundTile3" type="Sprite2D" parent="Visual"]
+position = Vector2(16, 2)
+texture = ExtResource("3_ground")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
+position = Vector2(0, -14)
+scale = Vector2(0.5, 0.5)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="LaunchDetector" type="Area2D" parent="."]
+position = Vector2(0, -10)
+collision_layer = 0
+
+[node name="LaunchShape" type="CollisionShape2D" parent="LaunchDetector"]
+shape = SubResource("detect_shape")

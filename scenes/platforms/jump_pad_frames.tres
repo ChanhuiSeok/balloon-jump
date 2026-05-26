@@ -1,0 +1,45 @@
+[gd_resource type="SpriteFrames" load_steps=10 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/platforms/jump_object_idle.png" id="idle_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/platforms/jump_object_active.png" id="active_sheet"]
+
+[sub_resource type="AtlasTexture" id="i0"]
+atlas = ExtResource("idle_sheet")
+region = Rect2(0, 0, 74, 60)
+
+[sub_resource type="AtlasTexture" id="i1"]
+atlas = ExtResource("idle_sheet")
+region = Rect2(74, 0, 74, 60)
+
+[sub_resource type="AtlasTexture" id="i2"]
+atlas = ExtResource("idle_sheet")
+region = Rect2(148, 0, 74, 60)
+
+[sub_resource type="AtlasTexture" id="i3"]
+atlas = ExtResource("idle_sheet")
+region = Rect2(222, 0, 74, 60)
+
+[sub_resource type="AtlasTexture" id="a0"]
+atlas = ExtResource("active_sheet")
+region = Rect2(0, 0, 74, 74)
+
+[sub_resource type="AtlasTexture" id="a1"]
+atlas = ExtResource("active_sheet")
+region = Rect2(74, 0, 74, 74)
+
+[sub_resource type="AtlasTexture" id="a2"]
+atlas = ExtResource("active_sheet")
+region = Rect2(148, 0, 74, 74)
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("i0")}, {"duration": 1.0, "texture": SubResource("i1")}, {"duration": 1.0, "texture": SubResource("i2")}, {"duration": 1.0, "texture": SubResource("i3")}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("a0")}, {"duration": 1.0, "texture": SubResource("a1")}, {"duration": 1.0, "texture": SubResource("a2")}],
+"loop": false,
+"name": &"active",
+"speed": 14.0
+}]
