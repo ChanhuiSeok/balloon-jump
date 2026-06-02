@@ -4,14 +4,14 @@
 [ext_resource type="SpriteFrames" path="res://scenes/player/player_frames.tres" id="2_frames"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
-size = Vector2(16, 32)
+size = Vector2(14, 28)
 
 [node name="Player" type="CharacterBody2D"]
 script = ExtResource("1_player")
 
 [node name="Visual" type="AnimatedSprite2D" parent="."]
-position = Vector2(0, -3)
-scale = Vector2(0.4, 0.4)
+position = Vector2(0, -2)
+scale = Vector2(0.34, 0.34)
 sprite_frames = ExtResource("2_frames")
 animation = &"idle"
 autoplay = "idle"

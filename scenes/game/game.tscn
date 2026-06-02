@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scenes/game/game.gd" id="0_game"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/background/sky.png" id="4_sky"]
 [ext_resource type="Texture2D" path="res://assets/sprites/items/balloon.png" id="5_balloon"]
 [ext_resource type="Theme" path="res://assets/themes/game_theme.tres" id="6_theme"]
+[ext_resource type="Script" path="res://scripts/camera_juice.gd" id="7_cam"]
 
 [sub_resource type="StyleBoxFlat" id="hud_chip"]
 bg_color = Color(0.10, 0.13, 0.20, 0.78)
@@ -57,7 +58,7 @@ scale = Vector2(0.6144, 0.6144)
 [node name="StageContainer" type="Node2D" parent="."]
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
-position = Vector2(120, 280)
+position = Vector2(130, 280)
 
 [node name="Camera2D" type="Camera2D" parent="Player"]
 zoom = Vector2(2.5, 2.5)
@@ -67,6 +68,7 @@ limit_left = -40
 limit_top = -1000000
 limit_right = 280
 limit_bottom = 360
+script = ExtResource("7_cam")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
@@ -100,6 +102,22 @@ theme_override_font_sizes/font_size = 10
 text = "STAGE 01"
 
 [node name="Spacer" type="Control" parent="HUD/Root/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AltitudePanel" type="PanelContainer" parent="HUD/Root/TopBar"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("hud_chip")
+
+[node name="AltitudeLabel" type="Label" parent="HUD/Root/TopBar/AltitudePanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 1.0, 0.85, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.10, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 10
+text = "ALT 0m"
+
+[node name="Spacer2" type="Control" parent="HUD/Root/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
 

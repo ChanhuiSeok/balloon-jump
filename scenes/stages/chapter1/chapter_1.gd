@@ -29,145 +29,194 @@ const MUSHROOM_CHANCE_PER_CHUNK := 0.35
 
 const INTER_DY := -32.0
 const INTER_DX_RANGE := Vector2(30.0, 50.0)
+# Rough average of the chunk patterns' top-platform dy. Used only to estimate
+# the summit y before any chunks are actually spawned (for the intro camera
+# sweep). Not load-bearing — if it drifts, the sweep just over- or under-shoots
+# slightly.
+const AVG_CHUNK_TOP_DY: float = 130.0
 
 # Chunk patterns: [type, dx_from_entry, dy_from_entry].
 # First entry = chunk's entry/bottom platform. Last = chunk's exit/top.
 # Types: "normal" (3-tile), "small" (1-tile), "moving", "breakable", "jump_pad".
+#
+# DESIGN RULE (2026-05-28): tier spacing is fixed at dy=-32 between consecutive
+# vertical levels. The player's max jump height is ~50px, so a held jump can
+# reach the next tier (32px up) but NOT skip two tiers (64px up). This forces
+# the player to land on every tier and traverse laterally rather than rocketing
+# straight up to the top. Each tier holds 2-3 small platforms so the player
+# steps across them one by one before climbing.
 
-# A — Moving & Timing with multi-row traversal
-# Bottom small entry, then a row of 3 smalls at y=-25 (player must traverse),
-# bridge up to moving platform, zigzag down to exit.
+# A — Lateral zigzag intro. 4 tiers, 3 platforms per bottom tier so the player
+# walks across before stepping up.
 const CHUNK_A := [
 	["small", 0, 0],
-	["small", 40, -25],
-	["small", 80, -25],
-	["small", 115, -50],
-	["moving", 60, -75, 30],
-	["small", 0, -100],
-	["small", -30, -125],
-	["small", 0, -150],
+	["small", 40, 0],
+	["small", 80, 0],
+	["small", 70, -32],
+	["small", 30, -32],
+	["small", 0, -64],
+	["small", 40, -64],
+	["normal", 80, -96],
 ]
 
-# B — Speed Rush with multi-row entry + breakable cascade
+# B — Speed rush. Breakable platforms in two tiers force quick lateral hops.
 const CHUNK_B := [
 	["small", 0, 0],
-	["small", 40, -25],
-	["small", 80, -25],
-	["breakable", 110, -50],
-	["breakable", 75, -75],
-	["breakable", 30, -75],
-	["jump_pad", 0, -100],
+	["small", 40, 0],
+	["breakable", 80, -32],
+	["breakable", 40, -32],
+	["breakable", 80, -64],
+	["breakable", 40, -64],
+	["jump_pad", 0, -96],
 ]
 
-# C — Stepping Stones (precision) with two rows
+# C — Stepping stones precision. 4 tiers, two full lateral rows of 3 smalls.
 const CHUNK_C := [
 	["small", 0, 0],
-	["small", 40, -25],
-	["small", 80, -25],
-	["small", 110, -50],
-	["small", 75, -75],
-	["small", 35, -75],
-	["small", 0, -100],
-	["small", -30, -125],
-	["normal", 0, -150],
+	["small", 35, 0],
+	["small", 70, 0],
+	["small", 105, -32],
+	["small", 70, -32],
+	["small", 35, -32],
+	["small", 0, -64],
+	["small", 40, -64],
+	["small", 80, -64],
+	["normal", 50, -96],
 ]
 
-# B_LONG — extended speed rush with multi-row entry
+# B_LONG — extended breakable cascade across 5 tiers.
 const CHUNK_B_LONG := [
 	["small", 0, 0],
-	["small", 40, -25],
-	["small", 80, -25],
-	["breakable", 110, -50],
-	["breakable", 75, -75],
-	["breakable", 30, -75],
-	["breakable", 70, -100],
-	["breakable", 30, -125],
-	["jump_pad", 70, -150],
+	["small", 40, 0],
+	["breakable", 80, -32],
+	["breakable", 40, -32],
+	["small", 0, -64],
+	["breakable", 40, -64],
+	["breakable", 80, -64],
+	["breakable", 40, -96],
+	["breakable", 0, -96],
+	["jump_pad", 40, -128],
 ]
 
-# C_LONG — extended stepping stones with multi-row entry
+# C_LONG — extended stepping stones over 6 tiers.
 const CHUNK_C_LONG := [
 	["small", 0, 0],
-	["small", 40, -25],
-	["small", 80, -25],
-	["small", 115, -50],
-	["small", 80, -75],
-	["small", 40, -75],
-	["small", 0, -100],
-	["small", 35, -125],
-	["small", 75, -150],
-	["normal", 35, -175],
+	["small", 35, 0],
+	["small", 70, 0],
+	["small", 105, -32],
+	["small", 70, -32],
+	["small", 35, -64],
+	["small", 75, -64],
+	["small", 110, -64],
+	["small", 75, -96],
+	["small", 35, -96],
+	["small", 70, -128],
+	["normal", 35, -160],
 ]
 
-# D — Mushroom Challenge with multi-row entry + mid normal for mushroom spawning
+# D — Mushroom challenge with extra "normal" anchors for mushroom spawning.
+# Six tiers, lateral fan-out at each climb.
 const CHUNK_D := [
 	["small", 0, 0],
-	["small", 40, -25],
-	["small", 80, -25],
-	["small", 120, -25],
-	["small", 85, -50],
-	["normal", 50, -75],
-	["small", 80, -100],
-	["small", 30, -100],
-	["small", -10, -100],
-	["normal", 20, -125],
+	["small", 40, 0],
+	["small", 80, 0],
+	["normal", 50, -32],
+	["small", 90, -64],
+	["small", 50, -64],
+	["small", 10, -64],
+	["normal", 40, -96],
+	["small", 80, -128],
+	["small", 40, -128],
+	["normal", 70, -160],
 ]
 
-# E — Multi-step precision: 3 small platforms in a row at same y (gap forces
-# jumps), then 4-step zigzag staircase to exit. Heavy single-tile usage.
+# E — Multi-step zigzag. Heavy single-tile usage, threads back and forth.
 const CHUNK_E := [
 	["normal", 0, 0],
-	["small", -25, -25],
-	["small", 20, -25],
-	["small", 65, -25],
-	["small", 35, -50],
-	["small", -5, -75],
-	["small", -40, -100],
-	["normal", -65, -125],
+	["small", 35, -32],
+	["small", 70, -32],
+	["small", 105, -32],
+	["small", 70, -64],
+	["small", 30, -64],
+	["small", -5, -96],
+	["small", 35, -96],
+	["small", 0, -128],
+	["normal", 40, -160],
 ]
 
-# F — Long moving platform traverse. The moving platform's swing is so wide
-# that the player must catch it on one side and ride it to the other.
+# F — Long moving platform bridge. The wide-swing moving platform must be
+# ridden from one side to the other to reach the platforms above.
 # Spec format for moving: ["moving", dx, dy, amplitude].
 const CHUNK_F := [
 	["normal", 0, 0],
-	["moving", 60, -30, 45],
-	["normal", 115, -60],
+	["small", 35, -32],
+	["moving", 80, -32, 45],
+	["small", 130, -64],
+	["small", 90, -64],
+	["small", 50, -96],
+	["small", 10, -96],
+	["normal", 50, -128],
 ]
 
-# G — Wide bottom row + zigzag staircase. Bottom 3-platform row (dx=45, gap 29)
-# forces lateral traversal at y=0 before any climb is possible.
+# G — Wide lateral with moving bridge mid-chunk.
 const CHUNK_G := [
 	["small", 0, 0],
-	["small", 45, 0],
-	["small", 90, 0],
-	["small", 55, -25],
-	["small", 15, -50],
-	["small", -25, -75],
-	["small", -55, -100],
-	["small", -25, -125],
-	["small", 15, -150],
-	["normal", 45, -175],
+	["small", 40, 0],
+	["small", 80, 0],
+	["moving", 50, -32, 50],
+	["small", 0, -64],
+	["small", 40, -64],
+	["small", 80, -64],
+	["small", 50, -96],
+	["small", 10, -96],
+	["normal", 40, -128],
 ]
 
-# H — Multi-row layered chunk matching the "spread across stage" feel:
-# bottom 3-platform row, an above-step, moving platform, two left singles,
-# top 4-platform row with a breakable, then a right exit.
+# H — Multi-row layered chunk. Bottom 3-platform row, an above-step, moving
+# bridge, breakable mid-tier, top 3-platform row, then a right exit.
 const CHUNK_H := [
 	["small", 0, 0],
-	["small", 45, 0],
-	["small", 90, 0],
-	["small", 50, -30],
-	["moving", -5, -60, 25],
-	["small", -20, -95],
-	["small", -55, -125],
-	["breakable", -20, -155],
-	["small", 25, -155],
-	["small", 70, -155],
-	["normal", 30, -180],
+	["small", 40, 0],
+	["small", 80, 0],
+	["small", 70, -32],
+	["small", 30, -32],
+	["moving", 60, -64, 50],
+	["small", 110, -96],
+	["breakable", 70, -96],
+	["small", 30, -128],
+	["small", 70, -128],
+	["small", 110, -128],
+	["normal", 70, -160],
 ]
 
-const CHUNKS := [CHUNK_A, CHUNK_B, CHUNK_C, CHUNK_B_LONG, CHUNK_C_LONG, CHUNK_D, CHUNK_E, CHUNK_F, CHUNK_G, CHUNK_H]
+# I — End-to-end moving traversal at same height. Player must catch the
+# moving platform on one side and ride it across before climbing.
+const CHUNK_I := [
+	["small", 0, 0],
+	["small", 35, 0],
+	["small", 70, 0],
+	["moving", 90, 0, 45],
+	["small", 130, -32],
+	["small", 90, -32],
+	["small", 60, -64],
+	["small", 20, -64],
+	["normal", 60, -96],
+]
+
+# J — Breakable + moving mix. The breakable at entry tier forces a quick hop
+# before riding the moving bridge across to the climb tier.
+const CHUNK_J := [
+	["small", 0, 0],
+	["breakable", 40, 0],
+	["small", 80, 0],
+	["moving", 40, -32, 50],
+	["small", -5, -64],
+	["small", 30, -64],
+	["small", 70, -64],
+	["normal", 35, -96],
+]
+
+const CHUNKS := [CHUNK_A, CHUNK_B, CHUNK_C, CHUNK_B_LONG, CHUNK_C_LONG, CHUNK_D, CHUNK_E, CHUNK_F, CHUNK_G, CHUNK_H, CHUNK_I, CHUNK_J]
 
 var _player: Node2D
 var _game: Node
@@ -190,6 +239,22 @@ func _ready() -> void:
 	_game = get_tree().root.get_node_or_null("Game")
 	_placed_rects.append(Rect2(-40.0, 312.0, 320.0, 16.0))
 	_pick_balloon_chunks()
+
+
+# Pre-spawn estimate of where the goal flag will land, used to drive the
+# intro camera sweep. Real summit is set later by _place_goal().
+func get_estimated_summit_y() -> float:
+	return _frontier.y - (AVG_CHUNK_TOP_DY + absf(INTER_DY)) * float(MAX_CHUNKS) - 35.0
+
+
+# Force-spawn every chunk (and the goal) up front so the intro sweep can
+# actually see them. Normally _process spawns chunks as the player climbs,
+# which leaves the area above empty until the player gets there.
+func spawn_all_chunks() -> void:
+	while not _goal_placed and _chunk_count < MAX_CHUNKS:
+		_spawn_next_chunk()
+	if _chunk_count >= MAX_CHUNKS and not _goal_placed:
+		_place_goal()
 
 
 func _pick_balloon_chunks() -> void:
@@ -308,7 +373,7 @@ func _spawn_balloon_pickup(pos: Vector2) -> void:
 
 func _spawn_mushroom_on_platform(plat_pos: Vector2, off_x: float) -> void:
 	var m := MUSHROOM.instantiate()
-	m.position = Vector2(plat_pos.x + off_x, plat_pos.y - 22.0)
+	m.position = Vector2(plat_pos.x + off_x, plat_pos.y - 24.0)
 	add_child(m)
 	if _game != null:
 		_game.register_dynamic_node(m)

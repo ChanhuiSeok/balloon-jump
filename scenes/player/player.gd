@@ -36,7 +36,9 @@ class_name Player
 # Flip horizontally when moving right.
 const _SPRITE_FACES_LEFT: bool = true
 const BULLET_SCENE := preload("res://scenes/projectiles/bullet.tscn")
+const JUMP_DUST_SCENE := preload("res://scenes/effects/jump_dust.tscn")
 const ATTACK_FIRE_FRAME: int = 4
+const FEET_OFFSET_Y: float = 14.0  # half of 28-tall collision rectangle
 
 var _coyote_timer: float = 0.0
 var _buffer_timer: float = 0.0
@@ -51,13 +53,14 @@ var _celebrating: bool = false
 var _flight_timer: float = 0.0
 var _flight_total: float = 0.0
 var _normal_visual_pos: Vector2 = Vector2.ZERO
+var _pre_move_velocity_y: float = 0.0
 const _FLIGHT_VISUAL_OFFSET_Y: float = -19.0
 
 @onready var visual: AnimatedSprite2D = $Visual
 @onready var _base_scale: Vector2 = visual.scale
 
 signal died
-signal landed
+signal landed(fall_speed: float)
 signal flight_started(duration: float)
 signal flight_ended
 signal flight_tick(remaining: float, total: float)
@@ -114,7 +117,10 @@ func _physics_process(delta: float) -> void:
 		velocity.y *= jump_cut_multiplier
 		_is_jumping = false
 
-	var dir := 0.0 if _attacking else Input.get_axis("move_left", "move_right")
+	# S.6 — air-attack: only freeze horizontal control when attacking on the
+	# ground. In-air attacks keep their momentum so the player can shoot while
+	# hopping over a mushroom.
+	var dir := 0.0 if (_attacking and on_floor) else Input.get_axis("move_left", "move_right")
 	var accel := ground_accel if on_floor else air_accel
 	var decel := ground_decel if on_floor else air_decel
 	if absf(dir) > 0.01:
@@ -124,13 +130,11 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, decel * delta)
 
 	_was_on_floor = on_floor
+	_pre_move_velocity_y = velocity.y
 	move_and_slide()
 
 	_update_facing()
 	_update_animation(on_floor)
-
-	if Input.is_action_just_pressed("restart"):
-		get_tree().reload_current_scene()
 
 
 func _do_jump() -> void:
@@ -140,12 +144,26 @@ func _do_jump() -> void:
 	_buffer_timer = 0.0
 	_squash(Vector2(0.85, 1.15), 0.16)
 	AudioManager.play_jump()
+	_spawn_effect(JUMP_DUST_SCENE, Vector2(0.0, FEET_OFFSET_Y))
 
 
 func _on_landed() -> void:
-	landed.emit()
+	var fall_speed: float = maxf(0.0, _pre_move_velocity_y)
+	landed.emit(fall_speed)
 	_is_jumping = false
 	_squash(Vector2(1.15, 0.85), 0.12)
+
+
+func _spawn_effect(scene: PackedScene, local_offset: Vector2) -> void:
+	if scene == null:
+		return
+	var fx := scene.instantiate() as Node2D
+	if fx == null:
+		return
+	fx.global_position = global_position + local_offset
+	var parent := get_parent()
+	if parent != null:
+		parent.add_child(fx)
 
 
 func _squash(target: Vector2, duration: float) -> void:
@@ -255,9 +273,6 @@ func _do_flight(delta: float) -> void:
 			visual.modulate.a = 0.45 if phase > 0.0 else 1.0
 		else:
 			visual.modulate.a = 1.0
-
-	if Input.is_action_just_pressed("restart"):
-		get_tree().reload_current_scene()
 
 	if _flight_timer <= 0.0:
 		_end_flight()

@@ -6,6 +6,7 @@ extends Area2D
 const HIT_EFFECT_SCENE := preload("res://scenes/effects/hit_effect.tscn")
 
 signal touched(player: Player)
+signal destroyed(mushroom: Area2D)
 
 var _dying: bool = false
 
@@ -30,6 +31,7 @@ func hit_by_bullet() -> void:
 	fx.global_position = global_position
 	get_parent().add_child(fx)
 	$Shape.set_deferred("disabled", true)
+	destroyed.emit(self)
 	var tween := create_tween()
 	tween.tween_property($Visual, "modulate:a", 0.0, 0.3)
 	tween.tween_callback(queue_free)
